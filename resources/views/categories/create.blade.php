@@ -1,4 +1,3 @@
-{{-- File: resources/views/categories/create.blade.php --}}
 <!DOCTYPE html>
 <html lang="id">
 <head>

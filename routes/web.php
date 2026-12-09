@@ -1,19 +1,22 @@
 <?php
 
-
-
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BookController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\LoanController;
 use App\Http\Controllers\MemberController;
+use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
-
 
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login']);
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
+// Halaman profil: wajib login (middleware auth sesuai soal)
+Route::middleware(['auth'])->group(function () {
+    Route::get('/profil', [ProfileController::class, 'show'])->name('profil');
+    Route::put('/profil/password', [ProfileController::class, 'updatePassword'])->name('profil.password');
+});
 
 Route::middleware(['admin'])->group(function () {
     Route::get('/', function () {
