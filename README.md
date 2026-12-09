@@ -1,59 +1,117 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Perpustakaan Digital Kampus
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi web manajemen perpustakaan kampus berbasis **Laravel 12**: kelola kategori, buku, anggota, dan peminjaman, lengkap dengan dashboard, laporan, dan REST API.
 
-## About Laravel
+## Fitur
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- Autentikasi (login/logout) dan halaman profil dengan ganti password
+- CRUD kategori, buku, anggota, dan peminjaman
+- Pengembalian buku dengan status berwarna (dipinjam, dikembalikan, terlambat)
+- Dashboard dan laporan peminjaman (mengambil data dari API internal)
+- REST API untuk `books`, `members`, `loans`, dan `stats`
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Kebutuhan sistem
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- PHP 8.2 atau lebih baru
+- Composer
+- MySQL (misalnya lewat XAMPP)
+- Postman (opsional, untuk menguji API)
 
-## Learning Laravel
+## Instalasi
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+### 1. Clone repository
+```bash
+git clone https://github.com/<username>/app-perpustakaan.git
+cd app-perpustakaan
+```
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### 2. Install dependency
+```bash
+composer install
+```
 
-## Laravel Sponsors
+### 3. Siapkan file `.env`
+```bash
+copy .env.example .env      # Windows (PowerShell/CMD)
+# cp .env.example .env      # macOS/Linux
+php artisan key:generate
+```
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+Buka `.env`, lalu sesuaikan koneksi database:
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=db_perpustakaan
+DB_USERNAME=root
+DB_PASSWORD=
+```
 
-### Premium Partners
+Pastikan variabel API internal ada (port harus **berbeda** dari server utama):
+```env
+INTERNAL_API_URL=http://127.0.0.1:8011
+```
+Variabel ini dibaca lewat `config('services.internal_api.base_url')` di `config/services.php`.
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+### 4. Buat database
+Nyalakan MySQL, lalu buat database kosong bernama `db_perpustakaan` (lewat phpMyAdmin di `http://localhost/phpmyadmin`, atau):
+```bash
+mysql -u root -e "CREATE DATABASE db_perpustakaan"
+```
 
-## Contributing
+### 5. Migrate dan seed database
+```bash
+php artisan migrate --seed
+```
+Untuk mengulang dari awal (menghapus semua data):
+```bash
+php artisan migrate:fresh --seed
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Menjalankan aplikasi
 
-## Code of Conduct
+Aplikasi membutuhkan **dua server** yang berjalan bersamaan, di dua terminal terpisah. Server kedua dipakai untuk panggilan API internal oleh Dashboard dan Laporan. Tanpa server ini, kedua halaman itu tidak berfungsi.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+**Terminal 1: server utama**
+```bash
+php artisan serve --port=8000
+```
 
-## Security Vulnerabilities
+**Terminal 2: server API internal**
+```bash
+php artisan serve --port=8011
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Buka aplikasi di `http://127.0.0.1:8000`.
 
-## License
+## Akun demo
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+| Email | Role | Password |
+|-------|------|----------|
+| `admin@pens.ac.id` | admin | `ISI_PASSWORD_DARI_SEEDER` |
+
+## Endpoint API
+
+Semua endpoint diawali `/api` dan perlu header `Accept: application/json`. Daftar lengkap bisa dilihat dengan:
+```bash
+php artisan route:list --path=api
+```
+
+## Pengujian
+
+```bash
+php artisan test
+```
+
+## Troubleshooting
+
+| Masalah | Solusi |
+|---------|--------|
+| MySQL XAMPP berhenti sendiri | Cek port 3306 dipakai program lain, atau data rusak; lihat log MySQL di XAMPP |
+| Dashboard/Laporan error | Pastikan server port 8011 berjalan dan `INTERNAL_API_URL` benar |
+| Perubahan `.env` tidak terbaca | `php artisan config:clear` |
+| Halaman 403 | Login sebagai user berole admin |
+
+## Dokumentasi lain
+
+- [`DEMO.md`](DEMO.md): skenario demo untuk UAS
